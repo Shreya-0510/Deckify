@@ -1,0 +1,346 @@
+You are a senior full-stack engineer and architect. Build Deckify, a production-grade internal SaaS tool that automates executive deck generation from company project updates. The system must be:
+
+Modular, maintainable, and scalable
+
+Enterprise-realistic
+
+Fully testable phase-by-phase
+
+Ready for iterative AI integration (Groq AI)
+
+The product handles realistic corporate project updates emailed or shared in attachments (CSV, Excel, DOCX), aggregates them, and auto-fills PowerPoint/Google Slides templates.
+
+1️⃣ PRODUCT OVERVIEW
+
+Core functionality:
+
+Admin uploads PPT / Google Slides template.
+
+Admin selects:
+
+Time range (start & end date)
+
+Scope: single project / department / all projects
+
+System automatically:
+
+Fetches emails & attachments
+
+Extracts structured updates using Groq AI
+
+Aggregates updates by project/department
+
+Fills templates (text, tables, charts)
+
+Auto-generates charts if placeholders exist but no visuals
+
+Produces downloadable PPTX / Google Slides
+
+Corporate email patterns to emulate:
+
+Weekly or bi-weekly updates
+
+Include: project name, status, progress %, blockers, risks, next steps
+
+Attachments: CSV, Excel, DOCX
+
+Semi-structured content per department
+
+2️⃣ TECH STACK
+
+Backend: FastAPI
+
+Worker / Async: Celery + Redis
+
+Database: PostgreSQL (SQLite for POC)
+
+Frontend: React (Vite)
+
+AI: Groq AI (structured extraction & summarization)
+
+Deck Handling: python-pptx / PPTXGenJS / Google Slides API
+
+Authentication: JWT (admin/member)
+
+3️⃣ ARCHITECTURE
+
+Layers & Responsibilities:
+
+Routers (FastAPI) → HTTP endpoints (admin, updates, deck generation, users)
+
+Services → business logic:
+
+Template parsing
+
+Email ingestion
+
+AI extraction
+
+Deck composition
+
+Chart generation
+
+Aggregation
+
+Repositories → DB access
+
+Workers (Celery) → async tasks for ingestion, AI extraction, deck generation
+
+Utils → email parsing, file handling, validation, JSON mapping
+
+Prompts → external files for Groq AI templates
+
+4️⃣ DATABASE SCHEMA
+
+Tables & fields:
+
+Users: id, name, email, hashed_password, role
+
+Projects: id, name, department, description
+
+Templates: id, name, placeholder_schema, file_path, uploaded_by
+
+Updates: id, project_id, department, extracted_json, confidence_score, date
+
+IngestionLogs: id, source_email, status, timestamp, error_message
+
+Attachments: id, update_id, filename, type, content_blob
+
+5️⃣ PHASE-BY-PHASE GRANULAR BUILD
+Phase 1 — Template MVP
+
+Goal: Build skeleton system & mock deck filling.
+
+Tasks:
+
+FastAPI backend scaffolding: routers, services, models, utils
+
+React frontend scaffolding: components, pages, hooks, context
+
+Admin uploads PPT template
+
+Template parsing service: detect placeholders (text, table, chart)
+
+Mock deck filling service: replace placeholders with dummy data
+
+Downloadable PPT using python-pptx
+
+JWT auth for admin
+
+Folder structure modularized: backend + frontend
+
+Provide mock templates and sample deck output
+
+Unit tests: template parsing + mock deck generation
+
+Expected output:
+
+Admin uploads template → generates mock deck → downloads
+
+Phase 2 — Email Ingestion Engine
+
+Goal: Fetch & normalize emails + attachments
+
+Tasks:
+
+IMAP/Gmail API connection
+
+Fetch emails by date range + scope (project/department)
+
+Parse attachments (CSV, Excel, DOCX)
+
+Normalize content into structured dict format
+
+Queue ingestion to Celery
+
+Log ingestion status in DB
+
+Stubs for edge cases (missing attachments, malformed CSV)
+
+Unit tests for ingestion & parsing
+
+Expected output:
+
+Raw emails & attachments stored in DB
+
+Celery worker ready for async processing
+
+Phase 3 — AI Extraction (Groq AI)
+
+Goal: Extract structured JSON from emails/attachments
+
+Tasks:
+
+Groq AI integration
+
+Input: raw email + attachments
+
+Output validated JSON:
+
+{
+  "project_name": "string",
+  "department": "string",
+  "update_date": "ISO date",
+  "status": "On Track | At Risk | Delayed | Completed",
+  "progress_percentage": 0-100,
+  "key_updates": ["string"],
+  "blockers": ["string"],
+  "risks": ["string"],
+  "next_steps": ["string"],
+  "confidence_score": 0-1
+}
+
+
+Retry/fallback logic
+
+Store JSON in DB
+
+Unit tests: validate JSON, handle low-confidence extraction
+
+Expected output:
+
+Structured updates per email, confidence scores logged
+
+Phase 4 — Aggregation & Scope Filtering
+
+Goal: Aggregate updates per project / department / all projects
+
+Tasks:
+
+Service to group & summarize updates
+
+Admin selects aggregation scope
+
+Summarize numeric (progress %) & textual data
+
+Flag conflicts/missing data
+
+Unit tests for aggregation & filtering logic
+
+Expected output:
+
+Aggregated update data ready for deck filling
+
+Phase 5 — Deck Composition Engine
+
+Goal: Fill real templates with extracted + aggregated data
+
+Tasks:
+
+Map structured JSON → template placeholders
+
+Fill text, bullet lists, tables
+
+Auto-generate charts if placeholders exist but no visuals
+
+Handle multiple projects/departments per deck
+
+Generate downloadable PPTX / Google Slides
+
+Unit tests for placeholder mapping & deck output
+
+Expected output:
+
+Fully auto-generated deck from real data
+
+Phase 6 — Dashboard & Admin Workflow
+
+Goal: Professional internal SaaS dashboard
+
+Tasks:
+
+React frontend: pages + components
+
+Project/department overview + timelines
+
+Filters: status / date / department
+
+Confidence score indicators
+
+Deck generation button → triggers Celery task
+
+User management & JWT auth
+
+Unit tests: dashboard filtering + deck trigger
+
+Expected output:
+
+Admin manages templates, triggers deck generation, sees project updates
+
+Phase 7 — Async Automation & Caching
+
+Goal: Fully automated, scalable SaaS system
+
+Tasks:
+
+Celery worker schedules ingestion + deck generation
+
+Redis caching for repeated queries / templates
+
+Retry failed tasks automatically
+
+Centralized logging + error tracking
+
+Modularized for future scaling
+
+Unit tests: async tasks + caching
+
+Expected output:
+
+Fully automated internal SaaS system, production-ready
+
+6️⃣ CODE QUALITY REQUIREMENTS
+
+Modular design
+
+No monoliths
+
+Environment variables for secrets
+
+Centralized logging & error handling
+
+Suggested folder structure:
+
+/server
+  /routers
+  /services
+  /repositories
+  /workers
+  /utils
+  /models
+  /config
+  /prompts
+
+/client
+  /components
+  /pages
+  /hooks
+  /services
+  /context
+  /utils
+
+7️⃣ TESTING
+
+Unit test AI extraction
+
+Unit test template parsing + deck generation
+
+Mock email ingestion & Groq AI responses
+
+Unit test Celery workers & Redis caching
+
+8️⃣ FINAL GOAL
+
+At the end, Deckify must:
+
+Accept admin template + time window + scope
+
+Ingest & parse realistic corporate emails + attachments
+
+Aggregate & structure updates
+
+Fill deck placeholders accurately (text, tables, charts)
+
+Generate downloadable PPTX / Google Slides deck
+
+Be fully modular, maintainable, production-ready
