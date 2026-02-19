@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
-export function Sidebar() {
+export function Sidebar({ children }: { children?: React.ReactNode }) {
   const [location] = useLocation();
   const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
@@ -106,10 +106,11 @@ export function Sidebar() {
         <NavContent />
       </div>
 
-      {/* Main Content Wrapper */}
-      <main className="lg:pl-72 min-h-screen bg-background transition-all duration-300">
-        {/* Pages render here */}
-      </main>
+      <div className="lg:pl-72 transition-all duration-300 min-h-screen bg-background">
+        <div className="container mx-auto p-4 md:p-8 max-w-7xl animate-in">
+          {children}
+        </div>
+      </div>
     </>
   );
 }
@@ -117,12 +118,9 @@ export function Sidebar() {
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar />
-      <div className="lg:pl-72 transition-all duration-300">
-        <div className="container mx-auto p-4 md:p-8 max-w-7xl animate-in">
-          {children}
-        </div>
-      </div>
+      <Sidebar>
+        {children}
+      </Sidebar>
     </div>
   );
 }

@@ -8,7 +8,8 @@ import {
   FileCheck, 
   TrendingUp, 
   Clock,
-  ArrowRight
+  ArrowRight,
+  FileText
 } from "lucide-react";
 import { useProjects } from "@/hooks/use-projects";
 import { useTemplates } from "@/hooks/use-templates";
@@ -133,7 +134,7 @@ export default function Dashboard() {
                     className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card/50 hover:bg-accent/50 transition-colors cursor-default"
                   >
                     <div className="w-10 h-10 rounded-md bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                      <FileSlides className="w-5 h-5" />
+                      <FileText className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{template.name}</p>
