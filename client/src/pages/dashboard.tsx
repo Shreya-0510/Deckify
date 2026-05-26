@@ -150,7 +150,7 @@ export default function Dashboard() {
               <div className="text-center py-8 text-muted-foreground">
                 <p>No templates uploaded yet.</p>
                 <Link href="/templates">
-                  <Button variant="link" className="mt-2">Upload your first one</Button>
+                  <Button variant="ghost" className="mt-2">Upload your first one</Button>
                 </Link>
               </div>
             )}

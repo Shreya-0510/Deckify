@@ -61,8 +61,9 @@ export function GenerateDeckModal() {
           Generate Deck
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-[500px] max-h-[calc(100vh-2rem)] p-0 overflow-hidden">
+        <div className="flex h-full flex-col max-h-[calc(100vh-4rem)] overflow-hidden">
+        <DialogHeader className="px-6 pt-6 pb-2">
           <DialogTitle className="flex items-center gap-2 text-xl">
             <div className="p-2 bg-primary/10 rounded-lg">
               <File className="w-6 h-6 text-primary" />
@@ -74,6 +75,7 @@ export function GenerateDeckModal() {
           </DialogDescription>
         </DialogHeader>
 
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
             <FormField
@@ -170,14 +172,23 @@ export function GenerateDeckModal() {
               {generateDeck.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Generating...
+                  {generateDeck.isProcessing ? "Processing..." : "Generating..."}
                 </>
               ) : (
                 "Generate Presentation"
               )}
             </Button>
+
+            {generateDeck.isProcessing && (
+              <div className="text-sm text-muted-foreground flex items-center gap-2 justify-center">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Processing...
+              </div>
+            )}
           </form>
         </Form>
+        </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

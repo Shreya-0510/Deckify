@@ -1,6 +1,8 @@
 import { db } from "./db";
 import { 
   projects, templates, updates, ingestionLogs, attachments, userRoles,
+  ingestionStatusEnum, userRoleEnum,
+  type IngestionStatus, type UserRole,
   type Project, type InsertProject, 
   type Template, type InsertTemplate, 
   type Update, type InsertUpdate,
@@ -95,7 +97,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createIngestionLog(log: InsertIngestionLog): Promise<IngestionLog> {
-    const [newLog] = await db.insert(ingestionLogs).values(log).returning();
+    const normalizedStatus: IngestionStatus | undefined = log.status
+      ? ingestionStatusEnum.parse(log.status)
+      : undefined;
+
+    const normalizedLog: typeof ingestionLogs.$inferInsert = {
+      sourceEmail: log.sourceEmail,
+      status: normalizedStatus,
+      errorMessage: log.errorMessage ?? null,
+    };
+
+    const [newLog] = await db.insert(ingestionLogs).values(normalizedLog).returning();
     return newLog;
   }
 
@@ -106,10 +118,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async setUserRole(role: InsertUserRole): Promise<UserRoleEntry> {
-    const [newRole] = await db.insert(userRoles).values(role)
+    const normalizedUserRole: UserRole | undefined = role.role
+      ? userRoleEnum.parse(role.role)
+      : undefined;
+
+    const normalizedRole: typeof userRoles.$inferInsert = {
+      userId: role.userId,
+      role: normalizedUserRole,
+    };
+
+    const [newRole] = await db.insert(userRoles).values(normalizedRole)
       .onConflictDoUpdate({ 
         target: userRoles.userId,
-        set: { role: role.role }
+        set: { role: normalizedRole.role }
       })
       .returning();
     return newRole;

@@ -37,7 +37,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function Templates() {
-  const { data: templates, isLoading } = useTemplates();
+  const { data: templates, isLoading } = useTemplates({ includeAll: true });
   const createTemplate = useCreateTemplate();
   const deleteTemplate = useDeleteTemplate();
   const [templateName, setTemplateName] = useState("");
@@ -48,10 +48,7 @@ export default function Templates() {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("name", templateName);
-      
-      // Default placeholder schema for now - in production this would be parsed or user-defined
-      formData.append("placeholderSchema", JSON.stringify({ title: "text", content: "text" }));
-      
+
       createTemplate.mutate(formData);
       setTemplateName(""); // Reset name after upload
     }
@@ -62,6 +59,7 @@ export default function Templates() {
     accept: {
       'application/vnd.openxmlformats-officedocument.presentationml.presentation': ['.pptx']
     },
+    maxSize: 10 * 1024 * 1024,
     maxFiles: 1,
     disabled: !templateName // Disable dropzone until name is entered
   });
@@ -135,6 +133,7 @@ export default function Templates() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>Date Added</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -142,13 +141,13 @@ export default function Templates() {
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center py-8">
+                    <TableCell colSpan={4} className="text-center py-8">
                       <Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" />
                     </TableCell>
                   </TableRow>
                 ) : templates?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
                       No templates found. Upload one to get started.
                     </TableCell>
                   </TableRow>
@@ -163,6 +162,7 @@ export default function Templates() {
                           {template.name}
                         </div>
                       </TableCell>
+                      <TableCell>{template.status || "UNKNOWN"}</TableCell>
                       <TableCell>{format(new Date(template.createdAt!), "MMM d, yyyy")}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">

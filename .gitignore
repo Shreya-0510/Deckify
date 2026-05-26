@@ -4,3 +4,23 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Secrets
+backend/.env
+
+# Runtime storage
+backend/storage/
+backend/uploads/
+
+# Local tools
+.local/
+
+# Generated migrations
+migrations/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Smoke test artifacts
+backend/scripts/mailhog_smoke_*.txt

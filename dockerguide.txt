@@ -1,0 +1,18 @@
+# 1) Check if docker.exe exists on disk
+Test-Path "C:\Program Files\Docker\Docker\resources\bin\docker.exe"
+
+If that returns True, run:
+# 2) Add Docker CLI to THIS terminal session
+$env:Path += ";C:\Program Files\Docker\Docker\resources\bin"
+
+# 3) Start Docker Desktop
+Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+
+# 4) Wait ~20-40s, then verify CLI + daemon
+docker --version
+docker info
+
+Then run your backend:
+cd D:\Deckify\backend
+docker compose up -d --build
+docker compose ps
